@@ -5,38 +5,41 @@ The autonomous rover sensor fusion system is designed to process multiple sensor
 Initially, the sensor data is standardized using the scale() function to bring all features to a common scale. Principal Component Analysis (PCA) is then applied to reduce the original 500 features into 10 principal components, which retain 95.01% of the total variance. These components form a low-dimensional fused state vector that reduces computational complexity while preserving most of the information.
 
 Graphical Lasso is applied to the covariance matrix of the original 500 sensor features using a regularization parameter of 0.1. It estimates a sparse precision matrix, which helps address the singularity problem caused by highly correlated sensor measurements. Finally, Mahalanobis distances are calculated using both the Graphical Lasso precision matrix and the reduced PCA covariance matrix to evaluate the separation of a dangerous obstacle from normal sensor observations.
+
 2. Mahalanobis Distance Formulas
-Mahalanobis distance measures how far an observation is from the mean of a multivariate distribution while considering the correlations between variables.
 
-General Mahalanobis Distance:
-\[
-D(x)=\sqrt{(x-\mu)^T\Sigma^{-1}(x-\mu)}
-\]
+Mahalanobis distance measures how far an observation is from the mean of a multivariate distribution while considering the correlations between variables. In this study, it is used to identify how unusual a dangerous test observation (obstacle) is compared to normal sensor observations.
 
-Where:
-- \(x\) = Test observation (obstacle).
-- \(\mu\) = Mean vector of sensor observations.
-- \(\Sigma\) = Covariance matrix.
-- \(\Sigma^{-1}\) = Inverse covariance matrix.
-Graphical Lasso Mahalanobis Distance:
-\[
-D_{GL}=\sqrt{(x-\mu)^T\hat{\Theta}(x-\mu)}
-\]
+1. General Mahalanobis Distance
+
+D(x) = sqrt((x - μ)' Σ^(-1) (x - μ))
 
 Where:
-- \(\hat{\Theta}\) = Regularized precision matrix estimated using Graphical Lasso.
-- \(x\) = Dangerous test observation.
-- \(\mu\) = Mean of the original standardized sensor data.
-PCA Mahalanobis Distance:
-\[
-D_{PCA}=\sqrt{(z-\bar z)^TS_z^{-1}(z-\bar z)}
-\]
+- x = Test observation (obstacle).
+- μ = Mean vector of sensor observations.
+- Σ = Covariance matrix.
+- Σ^(-1) = Inverse covariance matrix.
+- D(x) = Mahalanobis distance of the observation from the mean.
+2. Graphical Lasso Mahalanobis Distance
+
+D_GL = sqrt((x - μ)' Θ_hat (x - μ))
 
 Where:
-- \(z\) = PCA scores of the obstacle observation.
-- \(\bar z\) = Mean of the retained PCA scores.
-- \(S_z\) = Covariance matrix of the reduced PCA scores.
-These two approaches evaluate the obstacle in different feature spaces and help assess the effectiveness of the sensor fusion architecture.
+- Θ_hat = Regularized precision matrix estimated using Graphical Lasso.
+- x = Dangerous test observation.
+- μ = Mean of the original standardized sensor data.
+- D_GL = Mahalanobis distance calculated using the Graphical Lasso precision matrix.
+3. PCA Mahalanobis Distance
+
+D_PCA = sqrt((z - z_bar)' S_z^(-1) (z - z_bar))
+
+Where:
+- z = PCA scores of the obstacle observation.
+- z_bar = Mean of the retained PCA scores.
+- S_z = Covariance matrix of the reduced PCA scores.
+- S_z^(-1) = Inverse covariance matrix of the reduced PCA scores.
+- D_PCA = Mahalanobis distance calculated in the reduced PCA feature space.
+  
 3. Prototype Evaluation Results
 The prototype was implemented in R using a simulated sensor dataset containing 80 observations and 500 features. PCA successfully reduced the original 500 features to 10 principal components while retaining 95.01% of the total variance. This demonstrates that dimensionality reduction can preserve most of the sensor information while significantly reducing the number of variables required for processing.
 
